@@ -15,10 +15,12 @@
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
+      color-scheme: dark;
       --bg: #11161f;
       --surface: #181f2b;
       --surface-hover: #1e2635;
       --bar: #252c37;
+      --bar-btn: #2d3543;
       --bar-border: #3d4758;
       --border: #2c3648;
       --border-strong: #3c4a63;
@@ -33,6 +35,8 @@
       --blue-bd: rgba(94, 168, 255, 0.35);
       --amber: #f5b942;
       --red: #f26c7d;
+      --red-bg: #2a161c;
+      --red-bd: #6b2b39;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -59,6 +63,16 @@
       text-decoration: none;
     }
 
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
     /* Top Bar */
     .topbar {
       position: sticky;
@@ -75,7 +89,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand {
@@ -96,13 +110,19 @@
       flex-shrink: 0;
     }
 
-    .gh-link {
+    .top-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 5px 11px;
       border-radius: 8px;
-      background: #2d3543;
+      background: var(--bar-btn);
       border: 1px solid var(--bar-border);
       color: var(--text);
       font-size: 13px;
@@ -110,9 +130,20 @@
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .gh-link:hover {
+    .top-btn:hover {
       background: #364052;
       border-color: #55637a;
+    }
+
+    .top-btn-sync {
+      background: var(--green-bg);
+      border-color: var(--green-bd);
+      color: var(--green);
+    }
+
+    .top-btn-sync:hover {
+      background: #163b2e;
+      border-color: #299c6e;
     }
 
     /* Main Layout */
@@ -262,7 +293,7 @@
       color: var(--blue);
     }
 
-    /* Live local progress (shown only if user has local progress in that app) */
+    /* Live local progress */
     .progress-wrap {
       margin-top: 11px;
       padding-top: 10px;
@@ -310,7 +341,7 @@
       border-radius: 999px;
     }
 
-    /* Info Box */
+    /* Info Grid */
     .info-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -349,6 +380,24 @@
       font-weight: 600;
     }
 
+    .inline-link-btn {
+      margin-top: 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-bd);
+      color: var(--green);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .inline-link-btn:hover {
+      background: #163b2e;
+    }
+
     /* Footer */
     footer {
       margin-top: 28px;
@@ -371,6 +420,303 @@
       color: var(--text);
     }
 
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 14, 0.72);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      background: var(--bar);
+      border-bottom: 1px solid var(--bar-border);
+      border-radius: 16px 16px 0 0;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: var(--bar-btn);
+      border: 1px solid var(--bar-border);
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      line-height: 1;
+      color: var(--text-muted);
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+      background: #364052;
+    }
+
+    .modal-body {
+      padding: 16px;
+    }
+
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: #11161f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .seg-tab {
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .seg-tab.active {
+      background: var(--bar);
+      border-color: var(--bar-border);
+      color: var(--text);
+    }
+
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: #11161f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .qr-frame {
+      width: min(240px, 72vw);
+      height: min(240px, 72vw);
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .qr-meta {
+      margin-top: 9px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .qr-note {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0;
+      padding: 8px 4px;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bar-btn);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #364052;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--green-bg);
+      border-color: var(--green-bd);
+      color: var(--green);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #163b2e;
+    }
+
+    .btn-danger {
+      background: var(--red-bg);
+      border-color: var(--red-bd);
+      color: var(--red);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #3a1d25;
+    }
+
+    .small-tip {
+      margin: 12px 0 0;
+      font-size: 12.5px;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
+
+    .small-tip strong {
+      color: var(--text-muted);
+    }
+
+    .sync-textarea {
+      width: 100%;
+      min-height: 86px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #11161f;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+
+    .sync-textarea:focus {
+      outline: none;
+      border-color: var(--green);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+      color: var(--text-dim);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .summary-list {
+      list-style: none;
+      margin: 0 0 14px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .summary-item {
+      padding: 10px 12px;
+      background: #11161f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13.5px;
+    }
+
+    .summary-item strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .summary-item span {
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    .error-msg {
+      margin: 0 0 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--red-bg);
+      border: 1px solid var(--red-bd);
+      color: var(--red);
+      font-size: 13px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + var(--safe-bottom));
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: var(--bar);
+      border: 1px solid var(--green-bd);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      max-width: 90vw;
+      text-align: center;
+    }
+
     @media (max-width: 480px) {
       .card {
         padding: 14px;
@@ -384,6 +730,9 @@
       .hero h1 {
         font-size: 21px;
       }
+      .top-btn span.hide-xs {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -394,12 +743,23 @@
         <span class="brand-dot" aria-hidden="true"></span>
         <span>Step 1 Tools</span>
       </div>
-      <a class="gh-link" href="https://github.com/mohammedbook" target="_blank" rel="noopener noreferrer" aria-label="View GitHub profile">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
-        </svg>
-        <span>GitHub</span>
-      </a>
+      <div class="top-actions">
+        <button id="openSyncBtn" class="top-btn top-btn-sync" type="button" aria-label="Sync progress across devices">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="4.5" height="4.5" rx="0.8"/>
+            <rect x="10" y="1.5" width="4.5" height="4.5" rx="0.8"/>
+            <rect x="1.5" y="10" width="4.5" height="4.5" rx="0.8"/>
+            <path d="M10 10h1.5v1.5H10zM13 10h1.5v4.5H10V13h3z"/>
+          </svg>
+          <span>Sync Devices</span>
+        </button>
+        <a class="top-btn" href="https://github.com/mohammedbook" target="_blank" rel="noopener noreferrer" aria-label="View GitHub profile">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+          </svg>
+          <span class="hide-xs">GitHub</span>
+        </a>
+      </div>
     </div>
   </header>
 
@@ -413,6 +773,7 @@
       <div class="privacy-strip">
         <span class="pill">100% Private &amp; Client-Side</span>
         <span class="pill-muted pill">Works Offline</span>
+        <span class="pill-muted pill">QR Device Sync</span>
         <span class="pill-muted pill">4-Color Highlighter</span>
         <span class="pill-muted pill">Searchable Lab Values</span>
       </div>
@@ -420,7 +781,7 @@
 
     <section class="cards" aria-label="Step 1 review apps">
       <!-- Free 120 -->
-      <a class="card" href="./free120/" data-storage="free120_nbme_state_v1" data-total="120">
+      <a class="card" href="./free120/" data-app="free120" data-storage="free120_nbme_state_v1" data-total="120">
         <svg class="card-icon" viewBox="0 0 512 512" aria-hidden="true">
           <rect width="512" height="512" rx="108" fill="#131923"/>
           <rect x="28" y="28" width="456" height="456" rx="84" fill="none" stroke="#2c3a4f" stroke-width="10"/>
@@ -452,7 +813,7 @@
       </a>
 
       <!-- HY Arrows -->
-      <a class="card" href="./hy-arrows/" data-storage="hy_arrows_nbme_state_v1" data-total="168">
+      <a class="card" href="./hy-arrows/" data-app="hyArrows" data-storage="hy_arrows_nbme_state_v1" data-total="168">
         <svg class="card-icon" viewBox="0 0 512 512" aria-hidden="true">
           <rect width="512" height="512" rx="108" fill="#131923"/>
           <rect x="28" y="28" width="456" height="456" rx="84" fill="none" stroke="#2c3a4f" stroke-width="10"/>
@@ -484,7 +845,7 @@
       </a>
 
       <!-- NBME High-Yield Images -->
-      <a class="card" href="./nbme-images/" data-storage="nbme_images_state_v1" data-total="351">
+      <a class="card" href="./nbme-images/" data-app="nbmeImages" data-storage="nbme_images_state_v1" data-total="351">
         <svg class="card-icon" viewBox="0 0 512 512" aria-hidden="true">
           <rect width="512" height="512" rx="108" fill="#131923"/>
           <rect x="28" y="28" width="456" height="456" rx="84" fill="none" stroke="#2c3a4f" stroke-width="10"/>
@@ -521,7 +882,7 @@
       </a>
     </section>
 
-    <section class="info-grid" aria-label="Tips for offline use and backups">
+    <section class="info-grid" aria-label="Tips for offline use and syncing">
       <div class="info-box">
         <h2>Use like a phone app (offline)</h2>
         <p>
@@ -529,10 +890,11 @@
         </p>
       </div>
       <div class="info-box">
-        <h2>iPhone &amp; Backup tip</h2>
+        <h2>Sync laptop &harr; phone &amp; iPhone tip</h2>
         <p>
-          Your highlights and progress stay locally on your device. On iPhone, <strong>Add to Home Screen</strong> or use <strong>Export Backup</strong> inside Item Review occasionally so Safari doesn't clear local storage after 7 days of inactivity.
+          Transfer and <strong>Smart Merge</strong> all 3 apps privately via QR code, sync link, or 1-file backup — no cloud server. On iPhone, <strong>Add to Home Screen</strong> or save a backup occasionally so Safari doesn't clear local storage after 7 days.
         </p>
+        <button id="cardSyncBtn" class="inline-link-btn" type="button">Open Sync &amp; Backup &rarr;</button>
       </div>
     </section>
 
@@ -546,49 +908,427 @@
     </footer>
   </main>
 
+  <!-- Sync Devices Modal -->
+  <div id="syncBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="syncModalTitle">Sync Across Devices</h2>
+        <button id="syncCloseBtn" class="modal-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="seg-tabs" role="tablist">
+          <button id="tabSend" class="seg-tab active" type="button" role="tab" aria-selected="true">Send from this device</button>
+          <button id="tabReceive" class="seg-tab" type="button" role="tab" aria-selected="false">Receive here</button>
+        </div>
+
+        <!-- SEND PANE -->
+        <div id="paneSend">
+          <div id="qrBox" class="qr-box">
+            <div id="qrFrame" class="qr-frame hidden"></div>
+            <p id="qrStatus" class="qr-note">Preparing sync QR code...</p>
+            <div id="qrMeta" class="qr-meta hidden"></div>
+          </div>
+
+          <div class="btn-stack">
+            <div class="btn-row">
+              <button id="copyLinkBtn" class="btn btn-primary" type="button">Copy Sync Link</button>
+              <button id="shareFileBtn" class="btn" type="button">Backup All (File)</button>
+            </div>
+          </div>
+
+          <p class="small-tip">
+            <strong>100% private:</strong> Sync data lives strictly after <code>#sync=</code> in the link — browsers never send URL hashes to any server.<br />
+            <strong>iPhone Home Screen tip:</strong> Scanning with the Camera opens Safari. If you use the Home Screen icon, tap <strong>Copy Sync Link</strong> and paste it inside the <strong>Receive here</strong> tab on your iPhone.
+          </p>
+        </div>
+
+        <!-- RECEIVE PANE -->
+        <div id="paneReceive" class="hidden">
+          <p id="receiveErr" class="error-msg hidden"></p>
+          <textarea id="pasteSyncInput" class="sync-textarea" placeholder="Paste a Step 1 Tools sync link (#sync=...) or sync code here..."></textarea>
+          <button id="readPasteBtn" class="btn btn-primary" type="button" style="width:100%;">Read Sync Link</button>
+
+          <div class="divider">or</div>
+
+          <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+          <button id="importFileBtn" class="btn" type="button" style="width:100%;">Import Backup File (.json)</button>
+
+          <p class="small-tip">
+            Accepts unified 3-app backups, single-app backups exported from any tool, or pasted sync links. You'll be asked to <strong>Merge</strong> or <strong>Replace</strong> before anything changes.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Incoming Sync Confirmation Modal -->
+  <div id="confirmBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="confirmTitle">Incoming Progress Found</h2>
+        <button id="confirmCloseBtn" class="modal-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 12px; font-size:13.5px; color:var(--text-muted);">
+          Choose how to apply this progress on this device:
+        </p>
+        <ul id="confirmSummary" class="summary-list"></ul>
+        <div class="btn-stack">
+          <button id="confirmMergeBtn" class="btn btn-primary" type="button">Merge with this device (Recommended)</button>
+          <button id="confirmReplaceBtn" class="btn btn-danger" type="button">Replace this device's progress</button>
+          <button id="confirmCancelBtn" class="btn" type="button">Cancel</button>
+        </div>
+        <p class="small-tip">
+          <strong>Merge</strong> combines Done, Starred, Missed, Answers, and Highlights from both devices so nothing is lost.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./qr.js"></script>
+  <script src="./sync.js"></script>
   <script>
-    // Read-only local progress preview for each app (never mutates app storage)
     (() => {
-      const cards = document.querySelectorAll(".card[data-storage]");
-      for (const card of cards) {
-        const key = card.getAttribute("data-storage");
-        const total = Number(card.getAttribute("data-total")) || 0;
-        if (!key || !total) continue;
-        try {
-          const raw = localStorage.getItem(key);
-          if (!raw) continue;
-          const parsed = JSON.parse(raw);
-          if (!parsed || typeof parsed !== "object") continue;
+      const $ = (id) => document.getElementById(id);
+      const Sync = window.Step1Sync;
+      const QR = window.Step1QR;
 
-          const countTrue = (obj) =>
-            obj && typeof obj === "object"
-              ? Object.values(obj).filter((v) => v === true).length
-              : 0;
+      const openSyncBtn = $("openSyncBtn");
+      const cardSyncBtn = $("cardSyncBtn");
+      const syncBackdrop = $("syncBackdrop");
+      const syncCloseBtn = $("syncCloseBtn");
+      const tabSend = $("tabSend");
+      const tabReceive = $("tabReceive");
+      const paneSend = $("paneSend");
+      const paneReceive = $("paneReceive");
+      const qrFrame = $("qrFrame");
+      const qrStatus = $("qrStatus");
+      const qrMeta = $("qrMeta");
+      const copyLinkBtn = $("copyLinkBtn");
+      const shareFileBtn = $("shareFileBtn");
+      const pasteSyncInput = $("pasteSyncInput");
+      const readPasteBtn = $("readPasteBtn");
+      const importFileBtn = $("importFileBtn");
+      const importFileInput = $("importFileInput");
+      const receiveErr = $("receiveErr");
 
-          const done = countTrue(parsed.reviewed);
-          const starred = countTrue(parsed.starred);
-          const missed = countTrue(parsed.missed);
-          if (done === 0 && starred === 0 && missed === 0) continue;
+      const confirmBackdrop = $("confirmBackdrop");
+      const confirmCloseBtn = $("confirmCloseBtn");
+      const confirmSummary = $("confirmSummary");
+      const confirmMergeBtn = $("confirmMergeBtn");
+      const confirmReplaceBtn = $("confirmReplaceBtn");
+      const confirmCancelBtn = $("confirmCancelBtn");
+      const toastEl = $("toast");
 
+      let currentSyncUrl = "";
+      let pendingBundle = null;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 2600);
+      }
+
+      // ---------- Render Hub Progress Cards ----------
+      function renderCards() {
+        const localAll = Sync.readAllLocal();
+        const cards = document.querySelectorAll(".card[data-app]");
+        for (const card of cards) {
+          const appId = card.getAttribute("data-app");
+          const total = Number(card.getAttribute("data-total")) || 0;
           const wrap = card.querySelector(".progress-wrap");
           const statsEl = card.querySelector(".progress-stats");
           const pctEl = card.querySelector(".progress-pct");
           const fillEl = card.querySelector(".progress-fill");
-          if (!wrap || !statsEl || !pctEl || !fillEl) continue;
+          if (!wrap || !statsEl || !pctEl || !fillEl || !total) continue;
 
-          const pct = Math.min(100, Math.round((done / total) * 100));
-          const parts = [`<span class="stat-done">${done} / ${total} done</span>`];
-          if (starred > 0) parts.push(`<span class="stat-star">&#9733; ${starred}</span>`);
-          if (missed > 0) parts.push(`<span class="stat-miss">&times; ${missed}</span>`);
-
+          const s = Sync.summarizeApp(appId, localAll[appId]);
+          if (!s.hasData) {
+            wrap.classList.remove("visible");
+            continue;
+          }
+          const pct = Math.min(100, Math.round((s.done / total) * 100));
+          const parts = [`<span class="stat-done">${s.done} / ${total} done</span>`];
+          if (s.starred > 0) parts.push(`<span class="stat-star">&#9733; ${s.starred}</span>`);
+          if (s.missed > 0) parts.push(`<span class="stat-miss">&times; ${s.missed}</span>`);
           statsEl.innerHTML = parts.join("");
           pctEl.textContent = pct + "%";
           fillEl.style.width = pct + "%";
           wrap.classList.add("visible");
-        } catch (_) {
-          // Ignore malformed or restricted storage
         }
       }
+
+      // ---------- Sync Modal Logic ----------
+      function setTab(which) {
+        const isSend = which === "send";
+        tabSend.classList.toggle("active", isSend);
+        tabSend.setAttribute("aria-selected", String(isSend));
+        tabReceive.classList.toggle("active", !isSend);
+        tabReceive.setAttribute("aria-selected", String(!isSend));
+        paneSend.classList.toggle("hidden", !isSend);
+        paneReceive.classList.toggle("hidden", isSend);
+        receiveErr.classList.add("hidden");
+      }
+
+      function getBaseHubUrl() {
+        const base = window.location.origin + window.location.pathname;
+        return base.endsWith("index.html") ? base.slice(0, -10) : base;
+      }
+
+      async function buildSendPane() {
+        currentSyncUrl = "";
+        qrFrame.classList.add("hidden");
+        qrFrame.innerHTML = "";
+        qrMeta.classList.add("hidden");
+        qrStatus.classList.remove("hidden");
+        qrStatus.textContent = "Generating sync code...";
+        copyLinkBtn.disabled = true;
+        shareFileBtn.disabled = true;
+
+        const bundle = Sync.readAllLocal();
+        const summary = Sync.summarizeBundle(bundle);
+
+        if (!summary.hasAny) {
+          qrStatus.textContent = "No study progress saved on this device yet. Open any app and mark a few items, then come back here to sync.";
+          return;
+        }
+
+        shareFileBtn.disabled = false;
+        try {
+          const token = await Sync.encodeSyncToken(bundle);
+          const url = `${getBaseHubUrl()}#sync=${token}`;
+          currentSyncUrl = url;
+          copyLinkBtn.disabled = false;
+
+          const activeCount = Object.values(summary.perApp).filter((x) => x.hasData).length;
+          const appWord = activeCount === 1 ? "1 app" : `${activeCount} apps`;
+
+          if (url.length <= Sync.MAX_QR_URL_CHARS) {
+            const rendered = QR.toSvg(url, { border: 4, maxVersion: 28 });
+            qrFrame.innerHTML = rendered.svg;
+            qrFrame.classList.remove("hidden");
+            qrStatus.classList.add("hidden");
+            qrMeta.textContent = `Scan with your other phone's camera (${appWord} · QR v${rendered.version} · ${url.length} chars)`;
+            qrMeta.classList.remove("hidden");
+          } else {
+            qrStatus.textContent = `Too many highlights for a single QR code (${url.length} chars). Tap "Copy Sync Link" or "Backup All (File)" below instead.`;
+          }
+        } catch (err) {
+          qrStatus.textContent = "Could not build QR code. Use Backup All (File) below instead.";
+        }
+      }
+
+      function openSyncModal(defaultTab = "send") {
+        setTab(defaultTab);
+        syncBackdrop.classList.remove("hidden");
+        if (defaultTab === "send") {
+          buildSendPane();
+        }
+      }
+
+      function closeSyncModal() {
+        syncBackdrop.classList.add("hidden");
+      }
+
+      async function handleCopyLink() {
+        if (!currentSyncUrl) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(currentSyncUrl);
+          } else {
+            const tmp = document.createElement("textarea");
+            tmp.value = currentSyncUrl;
+            tmp.style.position = "fixed";
+            tmp.style.opacity = "0";
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand("copy");
+            tmp.remove();
+          }
+          showToast("Sync link copied — paste on your other device");
+        } catch (_) {
+          showToast("Could not copy automatically");
+        }
+      }
+
+      async function handleShareOrDownloadBackup() {
+        const bundle = Sync.readAllLocal();
+        const obj = Sync.buildBackupObject(bundle);
+        const json = JSON.stringify(obj, null, 2);
+        const stamp = new Date().toISOString().slice(0, 10);
+        const filename = `step1-tools-backup-${stamp}.json`;
+        const blob = new Blob([json], { type: "application/json" });
+
+        // Prefer native Share Sheet on mobile (AirDrop / iCloud Drive / WhatsApp / Quick Share)
+        try {
+          const file = new File([blob], filename, { type: "application/json" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: "Step 1 Tools Backup",
+              files: [file],
+            });
+            showToast("Backup shared");
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+
+        // Standard download fallback (desktop & browsers without file sharing)
+        const a = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Backup downloaded: " + filename);
+      }
+
+      // ---------- Incoming Sync Confirmation ----------
+      function openConfirmModal(bundle) {
+        const summary = Sync.summarizeBundle(bundle);
+        if (!summary.hasAny) {
+          showToast("That sync link has no saved progress");
+          return;
+        }
+        pendingBundle = bundle;
+        confirmSummary.innerHTML = "";
+        for (const [id, meta] of Object.entries(Sync.APPS)) {
+          if (!bundle[id]) continue;
+          const s = summary.perApp[id];
+          if (!s.hasData) continue;
+          const parts = [];
+          if (s.done) parts.push(`${s.done} / ${meta.total} done`);
+          if (s.starred) parts.push(`★ ${s.starred} starred`);
+          if (s.missed) parts.push(`× ${s.missed} missed`);
+          if (s.answers) parts.push(`${s.answers} quiz ${s.answers === 1 ? "answer" : "answers"}`);
+          if (s.highlights) parts.push(`${s.highlights} ${s.highlights === 1 ? "highlight" : "highlights"}`);
+
+          const li = document.createElement("li");
+          li.className = "summary-item";
+          const title = document.createElement("strong");
+          title.textContent = meta.name;
+          const detail = document.createElement("span");
+          detail.textContent = parts.join(" · ");
+          li.appendChild(title);
+          li.appendChild(detail);
+          confirmSummary.appendChild(li);
+        }
+        closeSyncModal();
+        confirmBackdrop.classList.remove("hidden");
+      }
+
+      function closeConfirmModal() {
+        pendingBundle = null;
+        confirmBackdrop.classList.add("hidden");
+      }
+
+      async function handleReadPasted() {
+        receiveErr.classList.add("hidden");
+        const text = pasteSyncInput.value.trim();
+        if (!text) {
+          receiveErr.textContent = "Paste a sync link or code first.";
+          receiveErr.classList.remove("hidden");
+          return;
+        }
+        try {
+          const bundle = await Sync.decodeSyncInput(text);
+          pasteSyncInput.value = "";
+          openConfirmModal(bundle);
+        } catch (err) {
+          receiveErr.textContent = "Could not read that sync link or code. Double-check that the whole link was copied.";
+          receiveErr.classList.remove("hidden");
+        }
+      }
+
+      async function checkUrlHashForSync() {
+        const hash = window.location.hash || "";
+        if (!hash.includes("sync=")) return;
+        // Strip hash immediately so refresh doesn't re-trigger and address bar stays clean
+        try {
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+        } catch (_) {}
+        try {
+          const bundle = await Sync.decodeSyncInput(hash);
+          openConfirmModal(bundle);
+        } catch (_) {
+          showToast("Sync link was invalid or truncated");
+        }
+      }
+
+      // ---------- Event Listeners ----------
+      openSyncBtn.addEventListener("click", () => openSyncModal("send"));
+      cardSyncBtn.addEventListener("click", () => openSyncModal("send"));
+      syncCloseBtn.addEventListener("click", closeSyncModal);
+      syncBackdrop.addEventListener("click", (e) => {
+        if (e.target === syncBackdrop) closeSyncModal();
+      });
+
+      tabSend.addEventListener("click", () => {
+        setTab("send");
+        buildSendPane();
+      });
+      tabReceive.addEventListener("click", () => setTab("receive"));
+      copyLinkBtn.addEventListener("click", handleCopyLink);
+      shareFileBtn.addEventListener("click", handleShareOrDownloadBackup);
+      readPasteBtn.addEventListener("click", handleReadPasted);
+
+      importFileBtn.addEventListener("click", () => importFileInput.click());
+      importFileInput.addEventListener("change", async () => {
+        receiveErr.classList.add("hidden");
+        const file = importFileInput.files && importFileInput.files[0];
+        importFileInput.value = "";
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const bundle = Sync.parseBackupJson(text);
+          openConfirmModal(bundle);
+        } catch (_) {
+          receiveErr.textContent = "Could not read that backup file. Make sure it's a Step 1 Tools JSON backup.";
+          receiveErr.classList.remove("hidden");
+        }
+      });
+
+      confirmMergeBtn.addEventListener("click", () => {
+        if (!pendingBundle) return;
+        Sync.applyBundle(pendingBundle, "merge");
+        closeConfirmModal();
+        renderCards();
+        showToast("Progress merged across devices");
+      });
+
+      confirmReplaceBtn.addEventListener("click", () => {
+        if (!pendingBundle) return;
+        Sync.applyBundle(pendingBundle, "replace");
+        closeConfirmModal();
+        renderCards();
+        showToast("Progress replaced from sync");
+      });
+
+      confirmCancelBtn.addEventListener("click", closeConfirmModal);
+      confirmCloseBtn.addEventListener("click", closeConfirmModal);
+      confirmBackdrop.addEventListener("click", (e) => {
+        if (e.target === confirmBackdrop) closeConfirmModal();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeSyncModal();
+          closeConfirmModal();
+        }
+      });
+
+      window.addEventListener("hashchange", checkUrlHashForSync);
+      window.addEventListener("pageshow", renderCards);
+
+      renderCards();
+      checkUrlHashForSync();
 
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {

@@ -1,5 +1,5 @@
-const CACHE = "step1-tools-hub-v1";
-const HUB_ASSETS = ["/", "/index.html", "/manifest.json", "/icon.svg"];
+const CACHE = "step1-tools-hub-v2";
+const HUB_ASSETS = ["/", "/index.html", "/manifest.json", "/icon.svg", "/qr.js", "/sync.js"];
 const HUB_SET = new Set(HUB_ASSETS);
 
 self.addEventListener("install", (event) => {
