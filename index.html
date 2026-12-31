@@ -555,6 +555,25 @@
       padding: 8px 4px;
     }
 
+    .hl-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 11px;
+      font-size: 13px;
+      color: var(--text-muted);
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .hl-toggle input {
+      accent-color: var(--green);
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      cursor: pointer;
+    }
+
     .btn-stack {
       display: flex;
       flex-direction: column;
@@ -929,6 +948,11 @@
             <div id="qrMeta" class="qr-meta hidden"></div>
           </div>
 
+          <label id="hlToggleWrap" class="hl-toggle hidden">
+            <input id="includeHlToggle" type="checkbox" checked />
+            <span id="includeHlLabel">Include highlights in QR &amp; sync link</span>
+          </label>
+
           <div class="btn-stack">
             <div class="btn-row">
               <button id="copyLinkBtn" class="btn btn-primary" type="button">Copy Sync Link</button>
@@ -987,8 +1011,8 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./qr.js"></script>
-  <script src="./sync.js"></script>
+  <script src="./qr.js?v=3"></script>
+  <script src="./sync.js?v=3"></script>
   <script>
     (() => {
       const $ = (id) => document.getElementById(id);
@@ -1006,6 +1030,9 @@
       const qrFrame = $("qrFrame");
       const qrStatus = $("qrStatus");
       const qrMeta = $("qrMeta");
+      const hlToggleWrap = $("hlToggleWrap");
+      const includeHlToggle = $("includeHlToggle");
+      const includeHlLabel = $("includeHlLabel");
       const copyLinkBtn = $("copyLinkBtn");
       const shareFileBtn = $("shareFileBtn");
       const pasteSyncInput = $("pasteSyncInput");
@@ -1093,32 +1120,49 @@
         const summary = Sync.summarizeBundle(bundle);
 
         if (!summary.hasAny) {
+          hlToggleWrap.classList.add("hidden");
           qrStatus.textContent = "No study progress saved on this device yet. Open any app and mark a few items, then come back here to sync.";
           return;
         }
 
+        if (summary.totalHighlights > 0) {
+          includeHlLabel.textContent = `Include highlights (${summary.totalHighlights}) in QR & link`;
+          hlToggleWrap.classList.remove("hidden");
+        } else {
+          hlToggleWrap.classList.add("hidden");
+        }
+
         shareFileBtn.disabled = false;
+        const includeHighlights = includeHlToggle.checked;
+        const MAX_QR_VER = 36;
+        const maxQrBytes = QR ? QR.getMaxBytes(MAX_QR_VER) : 0;
+
         try {
-          const token = await Sync.encodeSyncToken(bundle);
+          const token = await Sync.encodeSyncToken(bundle, { includeHighlights });
           const url = `${getBaseHubUrl()}#sync=${token}`;
           currentSyncUrl = url;
           copyLinkBtn.disabled = false;
 
           const activeCount = Object.values(summary.perApp).filter((x) => x.hasData).length;
           const appWord = activeCount === 1 ? "1 app" : `${activeCount} apps`;
+          const urlBytes = new TextEncoder().encode(url).length;
 
-          if (url.length <= Sync.MAX_QR_URL_CHARS) {
-            const rendered = QR.toSvg(url, { border: 4, maxVersion: 28 });
+          if (QR && urlBytes <= maxQrBytes) {
+            const rendered = QR.toSvg(url, { border: 4, maxVersion: MAX_QR_VER });
             qrFrame.innerHTML = rendered.svg;
             qrFrame.classList.remove("hidden");
             qrStatus.classList.add("hidden");
-            qrMeta.textContent = `Scan with your other phone's camera (${appWord} · QR v${rendered.version} · ${url.length} chars)`;
+            const hlNote = !includeHighlights && summary.totalHighlights > 0 ? " · without highlights" : "";
+            qrMeta.textContent = `Scan with your other phone's camera (${appWord}${hlNote} · QR v${rendered.version} · ${url.length} chars)`;
             qrMeta.classList.remove("hidden");
+          } else if (includeHighlights && summary.totalHighlights > 0) {
+            qrStatus.textContent = `Too many highlights for one QR code (${url.length} chars). Uncheck "Include highlights" below for an instant QR code, or tap "Copy Sync Link" / "Backup All (File)" to include everything.`;
           } else {
-            qrStatus.textContent = `Too many highlights for a single QR code (${url.length} chars). Tap "Copy Sync Link" or "Backup All (File)" below instead.`;
+            qrStatus.textContent = `Progress is too large for a single QR code (${url.length} chars). Tap "Copy Sync Link" or "Backup All (File)" below instead.`;
           }
         } catch (err) {
-          qrStatus.textContent = "Could not build QR code. Use Backup All (File) below instead.";
+          const detail = err && err.message ? ` (${err.message})` : "";
+          qrStatus.textContent = `Could not build QR code${detail}. Tap "Copy Sync Link" or "Backup All (File)" below instead.`;
         }
       }
 
@@ -1275,6 +1319,7 @@
         buildSendPane();
       });
       tabReceive.addEventListener("click", () => setTab("receive"));
+      includeHlToggle.addEventListener("change", buildSendPane);
       copyLinkBtn.addEventListener("click", handleCopyLink);
       shareFileBtn.addEventListener("click", handleShareOrDownloadBackup);
       readPasteBtn.addEventListener("click", handleReadPasted);

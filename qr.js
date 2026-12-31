@@ -75,7 +75,13 @@
     }
   }
 
-  function encodeQr(text, maxVersion = 28) {
+  function getMaxBytes(maxVersion = 36) {
+    const v = Math.max(1, Math.min(40, maxVersion));
+    const ccBits = v <= 9 ? 8 : 16;
+    return Math.floor((getNumDataCodewordsL(v) * 8 - 4 - ccBits) / 8);
+  }
+
+  function encodeQr(text, maxVersion = 36) {
     const bytes = new TextEncoder().encode(String(text));
     let version = -1;
     for (let v = 1; v <= Math.min(40, maxVersion); v++) {
@@ -129,17 +135,7 @@
       const dat = dataCodewords.subarray(offset, offset + datLen);
       offset += datLen;
       const ecc = rsComputeRemainder(dat, rsDiv);
-      if (i < numShortBlocks) {
-        const padded = new Uint8Array(datLen + 1 + blockEccLen);
-        padded.set(dat, 0);
-        padded.set(ecc, datLen + 1);
-        blocks.push({ data: dat, ecc, full: padded });
-      } else {
-        const full = new Uint8Array(datLen + blockEccLen);
-        full.set(dat, 0);
-        full.set(ecc, datLen);
-        blocks.push({ data: dat, ecc, full });
-      }
+      blocks.push({ data: dat, ecc });
     }
 
     const allCodewords = [];
@@ -398,7 +394,7 @@
 
   function toSvg(text, opts = {}) {
     const border = opts.border ?? 4;
-    const maxVersion = opts.maxVersion ?? 28;
+    const maxVersion = opts.maxVersion ?? 36;
     const qr = encodeQr(text, maxVersion);
     const total = qr.size + border * 2;
     const parts = [];
@@ -424,5 +420,5 @@
     return { svg, version: qr.version, size: qr.size, modules: qr.modules };
   }
 
-  window.Step1QR = { encodeQr, toSvg };
+  window.Step1QR = { encodeQr, toSvg, getMaxBytes };
 })();

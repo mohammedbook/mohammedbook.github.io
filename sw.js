@@ -1,6 +1,6 @@
-const CACHE = "step1-tools-hub-v2";
-const HUB_ASSETS = ["/", "/index.html", "/manifest.json", "/icon.svg", "/qr.js", "/sync.js"];
-const HUB_SET = new Set(HUB_ASSETS);
+const CACHE = "step1-tools-hub-v3";
+const HUB_ASSETS = ["/", "/index.html", "/manifest.json", "/icon.svg", "/qr.js?v=3", "/sync.js?v=3"];
+const HUB_PATHS = new Set(["/", "/index.html", "/manifest.json", "/icon.svg", "/qr.js", "/sync.js"]);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -21,7 +21,7 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
-  if (!HUB_SET.has(url.pathname)) return;
+  if (!HUB_PATHS.has(url.pathname)) return;
 
   event.respondWith(
     fetch(event.request)
